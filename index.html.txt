@@ -1,0 +1,92 @@
+import { X } from 'lucide-react';
+import { useEffect } from 'react';
+import { COPY } from '../data/schoolData';
+import { Language } from '../types/portal';
+
+interface PolicyModalProps {
+  type: 'privacy' | 'terms' | 'sitemap' | null;
+  lang: Language;
+  onClose: () => void;
+}
+
+export function PolicyModal({ type, lang, onClose }: PolicyModalProps) {
+  useEffect(() => {
+    if (!type) return;
+    const handleKey = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') onClose();
+    };
+    window.addEventListener('keydown', handleKey);
+    return () => window.removeEventListener('keydown', handleKey);
+  }, [type, onClose]);
+
+  if (!type) return null;
+
+  const titles = {
+    privacy: lang === 'si' ? 'රහස්‍යතා ප්‍රතිපත්තිය' : 'Privacy Policy',
+    terms: lang === 'si' ? 'සේවා කොන්දේසි' : 'Terms of Service',
+    sitemap: lang === 'si' ? 'වෙබ් අඩවි සිතියම' : 'Portal Sitemap',
+  };
+
+  return (
+    <div
+      className="fixed inset-0 z-50 bg-primary/50 backdrop-blur-xs flex items-center justify-center p-4"
+      role="dialog"
+      aria-modal="true"
+      onClick={onClose}
+    >
+      <div
+        className="bg-surface-container-lowest w-full max-w-lg rounded-xl border border-outline-variant shadow-xl p-6 sm:p-7 space-y-4 relative"
+        onClick={(e) => e.stopPropagation()}
+      >
+        <button
+          type="button"
+          onClick={onClose}
+          aria-label="Close dialog"
+          className="absolute top-4 right-4 w-9 h-9 inline-flex items-center justify-center rounded-md text-on-surface-variant hover:bg-surface-container cursor-pointer"
+        >
+          <X className="w-5 h-5" />
+        </button>
+
+        <h2 className="text-xl font-bold text-on-surface pr-8">{titles[type]}</h2>
+
+        {type === 'sitemap' ? (
+          <ul className="divide-y divide-outline-variant/60 text-sm">
+            {[
+              { href: '#home', label: COPY.nav.home[lang] },
+              { href: '#about', label: COPY.nav.about[lang] },
+              { href: '#academics', label: COPY.nav.academics[lang] },
+              { href: '#staff', label: COPY.nav.staff[lang] },
+              { href: '#student-life', label: COPY.studentLife.heading[lang] },
+              { href: '#facilities', label: COPY.facilities.heading[lang] },
+              { href: '#notices', label: COPY.nav.notices[lang] },
+              { href: '#gallery', label: COPY.nav.gallery[lang] },
+              { href: '#contact', label: COPY.nav.contact[lang] },
+            ].map((item) => (
+              <li key={item.href}>
+                <a
+                  href={item.href}
+                  onClick={onClose}
+                  className="block py-2.5 text-on-surface hover:text-secondary transition-colors"
+                >
+                  {item.label}
+                </a>
+              </li>
+            ))}
+          </ul>
+        ) : type === 'privacy' ? (
+          <p className="text-sm text-on-surface-variant leading-relaxed">
+            {lang === 'si'
+              ? 'අ/ මකුලෑව විද්‍යාලයේ නිල වෙබ් අඩවිය හරහා යොමු කරනු ලබන තොරතුරු පාසල් පරිපාලන සහ දැනුම්දීම් කටයුතු සඳහා පමණක් භාවිතා කරනු ලැබේ. කිසිදු තෙවන පාර්ශ්වයක් සමඟ පුද්ගලික තොරතුරු බෙදා නොගනී.'
+              : 'Information submitted through the A/Makulewa Vidyalaya contact form is used solely by the school administration for responding to parent, student, and community inquiries. This demonstration portal stores submitted notices, house scores, and messages locally in your browser.'}
+          </p>
+        ) : (
+          <p className="text-sm text-on-surface-variant leading-relaxed">
+            {lang === 'si'
+              ? 'මෙම වෙබ් අඩවියේ ප්‍රකාශයට පත් කරන ලද සියලුම චක්‍රලේඛ සහ කාලසටහන් අධ්‍යාපන අමාත්‍යාංශයේ මාර්ගෝපදේශයන්ට අනුකූලව පාසල් ප්‍රජාවගේ තොරතුරු දැනගැනීම සඳහා වේ.'
+              : 'Circulars, timetables, and announcements displayed on this portal are provided for the A/Makulewa Vidyalaya community. Official examination schedules and dates remain subject to guidance issued by the Ministry of Education, Sri Lanka.'}
+          </p>
+        )}
+      </div>
+    </div>
+  );
+}
